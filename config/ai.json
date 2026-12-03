@@ -1,0 +1,82 @@
+{
+  "runValues": {
+    "out": -0.27,
+    "1B": 0.47,
+    "2B": 0.77,
+    "HR": 1.4,
+    "BB": 0.32,
+    "K": -0.27,
+    "ball": 0.05,
+    "strike": -0.06
+  },
+  "batter": {
+    "temperature": 0.02,
+    "swingTemperature": 0.01,
+    "comboPrior": {
+      "straight": 1.0,
+      "break1": 1.0,
+      "break2": 1.0
+    }
+  },
+  "pitcher": {
+    "mode": "model",
+    "startTemperature": 0.03,
+    "startSample": 0,
+    "changeWhenExhausted": true
+  },
+  "presets": {
+    "easy": {
+      "solver": {
+        "batterTemp": 0.12,
+        "pitcherTemp": 0.12,
+        "iterations": 4
+      },
+      "batter": {
+        "temperature": 0.1,
+        "swingTemperature": 0.08
+      },
+      "pitcher": {
+        "startTemperature": 0.15,
+        "startSample": 6
+      }
+    },
+    "normal": {},
+    "hard": {
+      "solver": {
+        "iterations": 20,
+        "batterTemp": 0.015,
+        "pitcherTemp": 0.015
+      },
+      "batter": {
+        "temperature": 0.01,
+        "swingTemperature": 0.003
+      },
+      "pitcher": {
+        "startTemperature": 0.015
+      }
+    },
+    "fast": {
+      "solver": {
+        "iterations": 8,
+        "passes": 1
+      },
+      "pitcher": {
+        "startSample": 8
+      }
+    },
+    "random": {
+      "pitcher": {
+        "mode": "random"
+      },
+      "batter": {
+        "mode": "random"
+      }
+    }
+  },
+  "solver": {
+    "iterations": 12,
+    "passes": 2,
+    "batterTemp": 0.03,
+    "pitcherTemp": 0.03
+  }
+}
