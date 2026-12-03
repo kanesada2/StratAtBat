@@ -1029,27 +1029,6 @@ button.primary {
   font-weight: 900;
   letter-spacing: 0.04em;
 }
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.howtobtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 3px 12px 3px 5px;
-  border: 1.5px solid var(--field-2);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--field);
-  font-weight: 700;
-  font-size: 13px;
-}
-.howtobtn:hover {
-  background: var(--zone);
-}
 .q {
   display: inline-flex;
   align-items: center;
@@ -1240,4 +1219,326 @@ button.primary {
 }
 .die.new {
   animation: drop 0.18s ease-out;
+}
+
+/* ---- スマホ用の短い情報（打者のパラメータ・投手の山札） ---- */
+.minfo,
+.tools {
+  display: none;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- スマホ：重要な情報を1画面に ---- */
+@media (max-width: 600px) {
+  body.ingame .top {
+    display: none;
+  }
+  .ext {
+    display: none;
+  }
+  .app {
+    gap: 6px;
+    padding: 6px 8px 16px;
+  }
+  .field {
+    gap: 6px;
+  }
+
+  /* スコアボード：1行に詰める */
+  .score {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+  .line th,
+  .line td {
+    padding: 0 3px;
+    min-width: 16px;
+    line-height: 1.15;
+  }
+  .line th {
+    font-size: 10px;
+  }
+  .line td {
+    font-size: 15px;
+  }
+  .line td.tn {
+    font-size: 12px;
+    max-width: 52px;
+  }
+  .line tr.me td.tn::after {
+    content: '★';
+  }
+  .line td.tot {
+    font-size: 20px;
+  }
+  .state {
+    gap: 8px;
+  }
+  .half {
+    font-size: 14px;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .line td.tn {
+    white-space: nowrap;
+  }
+  .count div {
+    font-size: 10px;
+    line-height: 1.3;
+    gap: 3px;
+  }
+  .count span {
+    width: 9px;
+  }
+  .light {
+    width: 9px;
+    height: 9px;
+  }
+  .diamond {
+    width: 40px;
+    height: 40px;
+  }
+  .base {
+    width: 12px;
+    height: 12px;
+  }
+  .base.b2 {
+    left: 14px;
+    top: 3px;
+  }
+  .base.b3 {
+    left: 3px;
+    top: 14px;
+  }
+  .base.b1 {
+    left: 25px;
+    top: 14px;
+  }
+  .tools {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tool {
+    min-height: 0;
+    padding: 1px 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  /* 盤：できるだけ大きく。提出カードは右の縦列に */
+  .boardwrap {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    gap: 6px;
+    border-radius: 10px;
+  }
+  .pov {
+    display: none;
+  }
+  .boardbox {
+    flex: none;
+    width: clamp(240px, min(calc(100vw - 86px), calc(100svh - 430px)), 400px);
+  }
+  .board {
+    gap: 3px;
+  }
+  .slotwrap {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .slotwrap .cap {
+    font-size: 10px;
+    writing-mode: vertical-rl;
+  }
+  .slots {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .slots .card {
+    width: 44px;
+    height: 58px;
+  }
+  .stamp .st-text {
+    font-size: clamp(28px, 9vw, 40px);
+  }
+
+  /* 操作パネル */
+  .controls {
+    padding: 8px 10px;
+    min-height: 0;
+    border-radius: 10px;
+  }
+  .prompt {
+    font-size: 14px;
+    margin-bottom: 4px;
+    line-height: 1.35;
+  }
+  .row {
+    margin-top: 6px;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .row button {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+  .hint {
+    display: none;
+  }
+  .meters,
+  .meters .meter:last-child {
+    grid-template-columns: repeat(3, 1fr);
+    grid-column: auto;
+    gap: 6px;
+  }
+  .meter {
+    padding: 2px 8px 4px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 4px;
+  }
+  .meter > span {
+    flex-basis: 100%;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .meter b {
+    font-size: 24px;
+    line-height: 1;
+  }
+  .meter small {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .handwrap {
+    margin-top: 2px;
+  }
+  .handwrap .cap {
+    display: none;
+  }
+  .handwrap .hand {
+    margin-top: 8px;
+    flex-wrap: nowrap;
+  }
+  .hand .card {
+    width: 44px;
+    height: 56px;
+  }
+  .card.small {
+    width: 36px;
+    height: 46px;
+  }
+
+  /* パラメータ（打者）と山札（投手）を横並びで */
+  .minfo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .mi {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 8px;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .mh {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-bottom: 2px;
+  }
+  .mh span {
+    font-size: 10px;
+    color: #fff;
+    background: var(--field-2);
+    border-radius: 4px;
+    padding: 0 5px;
+    flex: none;
+  }
+  .mh b {
+    font-weight: 900;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ms {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 8px;
+    margin: 0;
+  }
+  .ms dt {
+    color: var(--muted);
+  }
+  .ms dd {
+    margin: 0;
+  }
+  .ms b,
+  .mdeck b {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.1;
+    letter-spacing: 0.03em;
+  }
+  .hits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  .hr-item i {
+    font-style: normal;
+    color: var(--muted);
+    margin-right: 1px;
+  }
+  .mdeck {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+  }
+  .mdeck div {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .mdeck span {
+    flex: 1;
+  }
+  .mdeck .out {
+    opacity: 0.4;
+  }
+  .msub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* 詳しい情報はメニュー・下のログで */
+  .info {
+    display: none;
+  }
+  .log {
+    max-height: 200px;
+  }
 }

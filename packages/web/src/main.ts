@@ -82,7 +82,7 @@ let selStart = -1;
 let hoverCell = -1;
 /** 人間の打者操作（確定前のダイス） */
 let pendingCells: number[] = [];
-let modal: null | 'stamina' | 'change' | 'roster' | 'howto' = null;
+let modal: null | 'stamina' | 'change' | 'roster' | 'howto' | 'menu' = null;
 const logLines: { text: string; cls?: string }[] = [];
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -139,6 +139,7 @@ function newGame(opts: { side: 'away' | 'home' | 'random' | 'watch'; level: stri
   );
   $('#start').classList.add('hidden');
   $('#app').classList.remove('hidden');
+  document.body.classList.add('ingame');
   void playEvents(game.startEvents).then(loop);
 }
 
@@ -412,6 +413,10 @@ function renderScore() {
     <div class="diamond" aria-label="走者">
       <i class="base b2 ${b[1] >= 0 ? 'on' : ''}"></i><i class="base b3 ${b[2] >= 0 ? 'on' : ''}"></i><i class="base b1 ${b[0] >= 0 ? 'on' : ''}"></i>
     </div>
+  </div>
+  <div class="tools">
+    <button class="tool" data-act="speed" aria-label="速度">x${speed}</button>
+    <button class="tool" data-act="openmenu" aria-label="メニュー">☰</button>
   </div>`;
   $('#score').innerHTML = h;
 }
@@ -568,9 +573,9 @@ function renderControls() {
       break;
     case 'pitch': {
       const { combo, cards } = myPitchSelection();
-      let msg = '手札から2枚を順番に選んでください（[球威,球威] / [変化,球威] / [変化,変化(同方向)]）';
+      let msg = '手札から2枚を順番に選んでください<span class="ext">（[球威,球威] / [変化,球威] / [変化,変化(同方向)]）</span>';
       if (cards.length === 1) msg = cards[0] === 'P' ? '2枚目：球威を選んでください（直球）' : `2枚目：球威（1マス変化）か ${CARD_LABEL[cards[0]]}（2マス変化）`;
-      if (combo) msg = selStart >= 0 ? '「投げる」で確定（もう一度マスを押すと変更できます）' : 'ボールの初期位置を盤上で選んでください（盤外に出る位置は選べません）';
+      if (combo) msg = selStart >= 0 ? '「投げる」で確定<span class="ext">（もう一度マスを押すと変更できます）</span>' : 'ボールの初期位置を盤上で選んでください<span class="ext">（盤外に出る位置は選べません）</span>';
       el.innerHTML = `<div class="prompt">${msg}</div>${handHtml(true)}
         <div class="row">
           <button class="primary" data-act="throw" ${combo && selStart >= 0 ? '' : 'disabled'}>投げる</button>
@@ -583,12 +588,12 @@ function renderControls() {
       const T = currentBatter(s).batter.threshold;
       const zc = boardMarkers(s) + pendingCells.length;
       const left = pend.max - pendingCells.length;
-      const stageName = ['1回目（ボールが動く前）', '2回目（1マス変化した後）', '3回目（2マス変化した後）'][pend.stage - 1];
-      el.innerHTML = `<div class="prompt">${stageName}：マスを押してダイスを置く（同じマスに重ねてもOK）</div>
+      const stageName = ['1回目<span class="ext">（ボールが動く前）</span>', '2回目<span class="ext">（1マス変化した後）</span>', '3回目<span class="ext">（2マス変化した後）</span>'][pend.stage - 1];
+      el.innerHTML = `<div class="prompt">${stageName}：マスを押してダイスを置く<span class="ext">（同じマスに重ねてもOK）</span></div>
         <div class="meters">
-          <div class="meter"><span>今回置けるダイス</span><b>${left}</b><small>/ ${pend.max}</small></div>
-          <div class="meter ${zc >= T ? 'danger' : zc === T - 1 ? 'warn' : ''}"><span>盤上のダイス</span><b>${zc}</b><small>${zc >= T ? '強制スイング' : `強制スイングまで あと${T - zc}個`}（${T}個以上）</small></div>
-          <div class="meter"><span>この球で残りのダイス</span><b>${markerBudget(s) - (s.pitch?.placed ?? 0) - pendingCells.length}</b><small>/ ${markerBudget(s)}</small></div>
+          <div class="meter"><span>今回置ける<span class="ext">ダイス</span></span><b>${left}</b><small>/ ${pend.max}</small></div>
+          <div class="meter ${zc >= T ? 'danger' : zc === T - 1 ? 'warn' : ''}"><span>盤上<span class="ext">のダイス</span></span><b>${zc}</b><small>${zc >= T ? '強制スイング' : `強制まで あと${T - zc}`}<span class="ext">（${T}個以上）</span></small></div>
+          <div class="meter"><span>この球の残り</span><b>${markerBudget(s) - (s.pitch?.placed ?? 0) - pendingCells.length}</b><small>/ ${markerBudget(s)}</small></div>
         </div>
         <div class="hint">ボールが止まったマスにダイスがない場合、強制スイングなら空振り、そうでなければ見逃しになります。</div>
         <div class="row">
@@ -642,7 +647,7 @@ function handHtml(interactive: boolean): string {
       : cardHtml(c, 'small');
   });
   h += '</div>';
-  const cap = watching ? `${teamName(fi)}の投手の手札（観戦者だけに見えています）` : 'あなたの手札（相手には非公開）';
+  const cap = watching ? `${teamName(fi)}の投手の手札<span class="ext">（観戦者だけに見えています）</span>` : 'あなたの手札<span class="ext">（相手には非公開）</span>';
   return `<div class="handwrap"><div class="cap">${cap}</div>${h}</div>`;
 }
 
@@ -710,6 +715,50 @@ function renderInfo() {
     <section><h3>打者（${teamName(s.half)}）</h3>${batterHtml(currentBatter(s), bonus)}</section>
     <section><h3>投手（${teamName(fi)}）: ${esc(p.name)}</h3>${deckHtml(fi)}</section>
     <div class="row"><button data-act="roster">両チームの選手</button><button data-act="howto">あそびかた</button></div>`;
+  $('#minfo').innerHTML = miniBatterHtml(currentBatter(s), bonus) + miniPitcherHtml(fi);
+}
+
+/** スマホ用の短い表記：安打の条件（例 [6,5] →「6·5↑」） */
+function shortHit(hr: HitRule[]): string {
+  const order: [HitRule['result'], string][] = [['1B', '単'], ['2B', '二'], ['HR', '本']];
+  return order
+    .map(([res, label]) => {
+      const rs = hr.filter((r) => r.result === res);
+      const t = rs.length ? rs.map((r) => r.need.map((v) => (v === 6 ? '6' : `${v}↑`)).join('·')).join('/') : '—';
+      return `<span class="hr-item"><i>${label}</i>${t}</span>`;
+    })
+    .join('');
+}
+
+function miniBatterHtml(p: Player, bonus: number) {
+  const b = p.batter;
+  return `<div class="mi">
+    <div class="mh"><span>打者</span><b>${esc(p.name)}</b></div>
+    <dl class="ms">
+      <dt>ダイス</dt><dd><b>${b.total}</b>${bonus ? `<span class="tag warn">+${bonus}</span>` : ''}</dd>
+      <dt>置ける</dt><dd><b>${b.limits[0]}</b>/<b>${b.limits[1]}</b>/<b>${b.limits[2]}</b></dd>
+      <dt>強制</dt><dd><b>${b.threshold}</b>個〜</dd>
+      <dt>安打</dt><dd class="hits">${shortHit(b.hitRules)}</dd>
+    </dl>
+  </div>`;
+}
+
+function miniPitcherHtml(team: number) {
+  const s = game!.s;
+  const slot = s.teams[team].pitcher;
+  const comp = deckCounts(slot.spec);
+  const used = countCards(slot.discard);
+  let rows = '';
+  for (const c of CARD_TYPES) {
+    if (!comp[c]) continue;
+    const left = comp[c] - used[c];
+    rows += `<div class="${left ? '' : 'out'}"><span>${CARD_ARROW[c]} ${CARD_LABEL[c]}</span><b>${left}</b><small>/${comp[c]}</small></div>`;
+  }
+  return `<div class="mi">
+    <div class="mh"><span>投手</span><b>${esc(s.teams[team].team.players[slot.player].name)}</b>${slot.cycle ? `<span class="tag warn">疲労</span>` : ''}</div>
+    <div class="mdeck">${rows}</div>
+    <div class="msub">未使用/構成・山札${slot.deck.length} 手札${slot.hand.length}</div>
+  </div>`;
 }
 
 function renderLog() {
@@ -773,6 +822,14 @@ function renderModal() {
     }
     h += '</div>';
     if (modal === 'change') h += `<button class="wide" data-act="close">やめる</button>`;
+  } else if (modal === 'menu') {
+    h += `<h2>メニュー</h2><div class="menu">
+      <button data-act="sound">${sound.muted ? '🔇 音：オフ' : '🔊 音：オン'}</button>
+      <button data-act="howto">あそびかた</button>
+      <button data-act="roster">両チームの選手</button>
+      <button data-act="menu">${spectating() ? '観戦をやめる' : '試合をやめて設定に戻る'}</button>
+      <button class="primary" data-act="close">閉じる</button>
+    </div>`;
   } else if (modal === 'roster') {
     h += rosterHtml() + `<button class="wide" data-act="close">閉じる</button>`;
   }
@@ -804,7 +861,7 @@ function onClick(ev: MouseEvent) {
     return;
   }
   // モーダルの外側（背景）を押したら、あそびかた・選手一覧は閉じる
-  if (t.id === 'modal' && (modal === 'howto' || modal === 'roster')) {
+  if (t.id === 'modal' && (modal === 'howto' || modal === 'roster' || modal === 'menu')) {
     handleAct('close');
     return;
   }
@@ -848,11 +905,20 @@ function handleAct(a: string) {
   if (a === 'sound') {
     sound.setMuted(!sound.muted);
     syncSoundUi();
+    if (modal === 'menu') renderModal();
     return;
   }
   if (a === 'menu') {
+    modal = null;
+    renderModal();
     $('#start').classList.remove('hidden');
     $('#app').classList.add('hidden');
+    document.body.classList.remove('ingame');
+    return;
+  }
+  if (a === 'openmenu') {
+    modal = 'menu';
+    renderModal();
     return;
   }
   if (a === 'again') {
@@ -888,6 +954,7 @@ function handleAct(a: string) {
   if (a === 'speed') {
     speed = speed === 1 ? 2 : speed === 2 ? 4 : speed === 4 ? 8 : 1;
     $('#speedbtn').textContent = `速度 x${speed}`;
+    document.querySelectorAll('.tool[data-act="speed"]').forEach((e) => (e.textContent = `x${speed}`));
     return;
   }
   if (!game || !isHumanTurn()) return;
