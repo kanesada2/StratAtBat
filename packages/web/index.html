@@ -14,9 +14,11 @@
   </head>
   <body>
     <header class="top">
-      <h1>Strat at Bat</h1>
+      <div class="brand">
+        <h1>Strat at Bat</h1>
+        <button class="howtobtn" data-act="howto"><span class="q">?</span>あそびかた</button>
+      </div>
       <div class="sound">
-        <button class="howtobtn" data-act="howto">あそびかた</button>
         <button id="soundbtn" data-act="sound">🔊 音あり</button>
         <input id="volume" type="range" min="0" max="100" value="60" aria-label="音量" />
         <button id="speedbtn" data-act="speed">速度 x1</button>
@@ -38,8 +40,12 @@
         <label><span id="level-label">CPUの強さ</span> <select id="level"></select></label>
         <label id="level2-wrap" class="hidden">後攻CPUの強さ <select id="level2"></select></label>
         <label>シード（空欄でランダム） <input id="seed" type="number" inputmode="numeric" placeholder="例: 12345" /></label>
+        <button class="howto-hero" data-act="howto">
+          <span class="q">?</span>
+          <span class="txt"><b>はじめての方へ：あそびかた</b><small>ルールと操作を画面つきで解説</small></span>
+          <span class="arrow">›</span>
+        </button>
         <button id="startbtn" class="primary wide">試合開始</button>
-        <button class="wide" data-act="howto">はじめての方へ：あそびかた</button>
         <details>
           <summary>ルールの要約</summary>
           <div id="rules-text">
