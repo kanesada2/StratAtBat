@@ -1,0 +1,6 @@
+{
+  "name": "@atbat/core",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

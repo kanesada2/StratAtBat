@@ -1,0 +1,6 @@
+{
+  "name": "@atbat/cli",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}
