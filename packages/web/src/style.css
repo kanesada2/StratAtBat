@@ -1038,59 +1038,47 @@ button.primary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 4px 14px 4px 6px;
-  border: none;
+  min-height: 34px;
+  padding: 3px 12px 3px 5px;
+  border: 1.5px solid var(--field-2);
   border-radius: 999px;
-  background: linear-gradient(180deg, #fde047, #f59e0b);
-  color: #422006;
-  font-weight: 900;
-  font-size: 14px;
-  box-shadow: 0 2px 0 #b45309, 0 4px 10px rgba(180, 83, 9, 0.35);
-  transition: transform 0.1s, box-shadow 0.1s;
+  background: var(--panel);
+  color: var(--field);
+  font-weight: 700;
+  font-size: 13px;
 }
 .howtobtn:hover {
-  transform: translateY(-1px);
-}
-.howtobtn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 #b45309;
+  background: var(--zone);
 }
 .q {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #fff;
-  color: #c2410c;
+  background: var(--field-2);
+  color: #fff;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1;
   flex: none;
 }
 .howto-hero {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  margin: 14px 0 6px;
-  padding: 12px 14px;
+  margin: 12px 0 4px;
+  padding: 8px 12px;
   text-align: left;
-  border: 2px solid #f59e0b;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #fef9c3, #fde68a);
-  color: #422006;
-  box-shadow: 0 3px 0 #d97706;
-  animation: hero-pulse 2.4s ease-in-out infinite;
+  border: 1.5px solid var(--field-2);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
 }
-.howto-hero .q {
-  width: 38px;
-  height: 38px;
-  font-size: 28px;
-  background: #c2410c;
-  color: #fff;
+.howto-hero:hover {
+  background: var(--zone);
 }
 .howto-hero .txt {
   display: flex;
@@ -1098,31 +1086,15 @@ button.primary {
   flex: 1;
 }
 .howto-hero .txt b {
-  font-size: 16px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 700;
 }
 .howto-hero .txt small {
-  color: #78350f;
   font-size: 12px;
 }
 .howto-hero .arrow {
-  font-size: 28px;
-  font-weight: 900;
-  color: #c2410c;
-}
-@keyframes hero-pulse {
-  0%,
-  100% {
-    box-shadow: 0 3px 0 #d97706, 0 0 0 0 rgba(245, 158, 11, 0.5);
-  }
-  50% {
-    box-shadow: 0 3px 0 #d97706, 0 0 0 8px rgba(245, 158, 11, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .howto-hero {
-    animation: none;
-  }
+  font-size: 22px;
+  color: var(--field-2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) h1 {
