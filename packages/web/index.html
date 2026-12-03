@@ -25,9 +25,11 @@
             <option value="random">ランダム</option>
             <option value="away">先攻</option>
             <option value="home">後攻</option>
+            <option value="watch">観戦（CPU同士）</option>
           </select>
         </label>
-        <label>CPUの強さ <select id="level"></select></label>
+        <label><span id="level-label">CPUの強さ</span> <select id="level"></select></label>
+        <label id="level2-wrap" class="hidden">後攻CPUの強さ <select id="level2"></select></label>
         <label>シード（空欄でランダム） <input id="seed" type="number" inputmode="numeric" placeholder="例: 12345" /></label>
         <button id="startbtn" class="primary wide">試合開始</button>
         <details>

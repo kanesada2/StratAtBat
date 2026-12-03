@@ -41,9 +41,14 @@ const CELLS = SIZE * SIZE;
 // ---------------- 状態 ----------------
 
 let game: Game | null = null;
-let human: 0 | 1 = 1;
-let ai: AiConfig = aiConfig('normal');
-let aiRng = new Rng(1);
+/** 人間が操作するチーム。-1 は観戦（CPU同士） */
+let human: 0 | 1 | -1 = 1;
+let ai: [AiConfig, AiConfig] = [aiConfig('normal'), aiConfig('normal')];
+let aiRng: [Rng, Rng] = [new Rng(1), new Rng(2)];
+/** 観戦：一時停止中か、投手の手の内（手札・伏せカード）を見るか */
+let paused = false;
+let peek = false;
+const spectating = () => human < 0;
 let busy = false;
 let speed = 1;
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -90,6 +95,7 @@ function esc(s: string) {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }
 function teamName(i: number) {
+  if (spectating()) return i === 0 ? '先攻' : '後攻';
   return i === human ? 'あなた' : 'CPU';
 }
 function log(text: string, cls?: string) {
@@ -104,13 +110,15 @@ function isHumanTurn(): boolean {
 
 // ---------------- 開始 ----------------
 
-function newGame(opts: { side: 'away' | 'home' | 'random'; level: string; seed?: number }) {
+function newGame(opts: { side: 'away' | 'home' | 'random' | 'watch'; level: string; level2?: string; seed?: number }) {
   const seed = opts.seed ?? Math.floor(Math.random() * 1e9);
   const rng = new Rng(seed);
-  human = opts.side === 'random' ? (rng.next() < 0.5 ? 0 : 1) : opts.side === 'away' ? 0 : 1;
+  human = opts.side === 'watch' ? -1 : opts.side === 'random' ? (rng.next() < 0.5 ? 0 : 1) : opts.side === 'away' ? 0 : 1;
   const teams: [Team, Team] = [generateTeam(rules, defaultGen, rng, '先攻', 'a'), generateTeam(rules, defaultGen, rng, '後攻', 'h')];
-  ai = aiConfig(opts.level);
-  aiRng = new Rng(seed ^ 0x5bd1e995);
+  ai = [aiConfig(opts.level), aiConfig(spectating() ? (opts.level2 ?? opts.level) : opts.level)];
+  aiRng = [new Rng(seed ^ 0x5bd1e995), new Rng(seed ^ 0x1b873593)];
+  paused = false;
+  peek = false;
   game = new Game(rules, teams[0], teams[1], seed);
   disp = freshDisp();
   logLines.length = 0;
@@ -118,7 +126,12 @@ function newGame(opts: { side: 'away' | 'home' | 'random'; level: string; seed?:
   selStart = -1;
   pendingCells = [];
   modal = null;
-  log(`試合開始（シード ${seed}）。あなたは${human === 0 ? '先攻' : '後攻'}です。`, 'sys');
+  log(
+    spectating()
+      ? `観戦開始（シード ${seed}）。先攻CPU（${levelLabel(opts.level)}）対 後攻CPU（${levelLabel(opts.level2 ?? opts.level)}）`
+      : `試合開始（シード ${seed}）。あなたは${human === 0 ? '先攻' : '後攻'}です。`,
+    'sys',
+  );
   $('#start').classList.add('hidden');
   $('#app').classList.remove('hidden');
   void playEvents(game.startEvents).then(loop);
@@ -142,8 +155,9 @@ async function loop() {
     }
     render();
     await sleep(p.phase === 'pitch' ? 700 : 500);
+    while (paused) await new Promise((r) => setTimeout(r, 150));
     const t0 = performance.now();
-    const a = decide(game, ai, aiRng);
+    const a = decide(game, ai[p.team], aiRng[p.team]);
     if (DEBUG) console.log('ai', p.phase, (performance.now() - t0).toFixed(1), 'ms');
     await doAct(a, false);
   }
@@ -341,8 +355,8 @@ function applyEvent(e: GameEvent) {
       break;
     case 'gameOver': {
       const r = e.result;
-      const win = (r === 'away' && human === 0) || (r === 'home' && human === 1);
-      const text = r === 'draw' ? '引き分け' : win ? '勝利！' : '敗戦';
+      const win = spectating() ? r !== 'draw' : (r === 'away' && human === 0) || (r === 'home' && human === 1);
+      const text = r === 'draw' ? '引き分け' : spectating() ? `${r === 'away' ? '先攻' : '後攻'}の勝ち` : win ? '勝利！' : '敗戦';
       log(`試合終了 ${s.score[0]} - ${s.score[1]}：${text}${e.walkoff ? '（サヨナラ）' : ''}`, 'inning');
       disp.banner = { text, sub: `${s.score[0]} - ${s.score[1]}${e.walkoff ? ' サヨナラ' : ''}`, kind: r === 'draw' ? 'info' : win ? 'hr' : 'bad' };
       setTimeout(() => sound.play(r === 'draw' ? 'draw' : win ? 'win' : 'lose'), 500 / speed);
@@ -397,7 +411,7 @@ function renderScore() {
 }
 
 function myPitchSelection(): { combo: Combo | null; cards: Card[] } {
-  const hand = game!.s.teams[human].pitcher.hand;
+  const hand = game!.s.teams[human as 0 | 1].pitcher.hand;
   const cards = selCards.map((i) => hand[i]);
   const combo = cards.length === 2 && isLegalCombo([cards[0], cards[1]]) ? ([cards[0], cards[1]] as Combo) : null;
   return { combo, cards };
@@ -454,7 +468,7 @@ function renderBoardOnly() {
   // 提出カード2枠
   const p = s.pitch;
   let slots = '';
-  const showOwn = p && fieldingTeamIdx() === human;
+  const showOwn = p && (fieldingTeamIdx() === human || (spectating() && peek));
   for (let i = 0; i < 2; i++) {
     const r = disp.revealed[i];
     if (r) slots += cardHtml(r, 'revealed');
@@ -514,6 +528,16 @@ function renderControls() {
   const el = $('#controls');
   if (pend.phase === 'over') {
     el.innerHTML = `<div class="prompt">試合終了</div><div class="row"><button class="primary" data-act="again">もう一度</button><button data-act="menu">設定を変えて始める</button></div>`;
+    return;
+  }
+  if (spectating()) {
+    el.innerHTML = `<div class="prompt">${paused ? '一時停止中' : '観戦中'}：${pend.team === 0 ? '先攻' : '後攻'}の${pend.phase === 'pitch' || pend.phase === 'stamina' ? '投手' : '打者'}の番</div>
+      ${handHtml(false)}
+      <div class="row">
+        <button class="primary" data-act="pause">${paused ? '再開' : '一時停止'}</button>
+        <button data-act="peek">${peek ? '手の内を隠す' : '投手の手の内を見る'}</button>
+        <button data-act="menu">観戦をやめる</button>
+      </div>`;
     return;
   }
   if (busy) {
@@ -580,8 +604,9 @@ function renderControls() {
 function handHtml(interactive: boolean): string {
   const s = game!.s;
   const fi = fieldingTeamIdx();
-  if (fi !== human) return '';
-  const hand = s.teams[human].pitcher.hand;
+  const watching = spectating() && peek;
+  if (fi !== human && !watching) return '';
+  const hand = s.teams[fi].pitcher.hand;
   const combos = combosFromHand(hand);
   const canSecond = (c: Card) => {
     if (selCards.length !== 1) return true;
@@ -604,7 +629,8 @@ function handHtml(interactive: boolean): string {
       : cardHtml(c, 'small');
   });
   h += '</div>';
-  return `<div class="handwrap"><div class="cap">あなたの手札（相手には非公開）</div>${h}</div>`;
+  const cap = watching ? `${teamName(fi)}の投手の手札（観戦者だけに見えています）` : 'あなたの手札（相手には非公開）';
+  return `<div class="handwrap"><div class="cap">${cap}</div>${h}</div>`;
 }
 
 /** 安打の条件を、振ったダイスの出目の言葉で表す */
@@ -712,13 +738,13 @@ function renderModal() {
     const rel = availableRelievers(s, human);
     h += `<h2>${modal === 'stamina' ? 'スタミナ切れ' : '投手交代'}</h2>`;
     if (modal === 'stamina') {
-      const cyc = s.teams[human].pitcher.cycle + 1;
+      const cyc = s.teams[human as 0 | 1].pitcher.cycle + 1;
       h += `<p>続投すると捨て札をシャッフルして山札にします。登板中、相手打者のダイス総数が <b>+${cyc * rules.fatigueBonusPerCycle}</b> になります。</p>
         <button class="primary wide" data-act="continue">続投する</button>`;
     } else h += `<p>交代した投手は再登板できません。</p>`;
     h += '<div class="relievers">';
     for (const i of rel) {
-      const pl = s.teams[human].team.players[i];
+      const pl = s.teams[human as 0 | 1].team.players[i];
       const sp = pl.pitcher;
       const brk = DIRS.filter((d) => sp.breaks[d]).map((d) => `${DIR_LABEL[d]}${sp.breaks[d]}`).join(' ');
       h += `<button class="rel" data-relief="${i}"><b>${esc(pl.name)}</b> 山札${deckSize(sp)}枚（球威${sp.power} ${brk}）</button>`;
@@ -802,6 +828,16 @@ function handleAct(a: string) {
     startFromForm();
     return;
   }
+  if (a === 'pause') {
+    paused = !paused;
+    renderControls();
+    return;
+  }
+  if (a === 'peek') {
+    peek = !peek;
+    render();
+    return;
+  }
   if (a === 'close') {
     modal = null;
     render();
@@ -813,7 +849,7 @@ function handleAct(a: string) {
     return;
   }
   if (a === 'speed') {
-    speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+    speed = speed === 1 ? 2 : speed === 2 ? 4 : speed === 4 ? 8 : 1;
     $('#speedbtn').textContent = `速度 x${speed}`;
     return;
   }
@@ -866,18 +902,32 @@ function syncSoundUi() {
   $<HTMLInputElement>('#volume').value = String(Math.round(sound.volume * 100));
 }
 
+const LEVEL_LABELS: Record<string, string> = { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', fast: 'はやい（軽量）', random: 'でたらめ' };
+function levelLabel(p: string): string {
+  return LEVEL_LABELS[p] ?? p;
+}
+
 function startFromForm() {
-  const side = ($<HTMLSelectElement>('#side').value as 'away' | 'home' | 'random') ?? 'random';
+  const side = ($<HTMLSelectElement>('#side').value as 'away' | 'home' | 'random' | 'watch') ?? 'random';
   const level = $<HTMLSelectElement>('#level').value;
+  const level2 = $<HTMLSelectElement>('#level2').value;
   const seedStr = $<HTMLInputElement>('#seed').value.trim();
   sound.unlock();
-  newGame({ side, level, seed: seedStr ? Number(seedStr) : undefined });
+  newGame({ side, level, level2, seed: seedStr ? Number(seedStr) : undefined });
 }
 
 function init() {
-  const lv = $<HTMLSelectElement>('#level');
-  const labels: Record<string, string> = { easy: 'やさしい', normal: 'ふつう', hard: 'つよい', fast: 'はやい（軽量）', random: 'でたらめ' };
-  lv.innerHTML = AI_PRESETS.map((p) => `<option value="${p}" ${p === 'normal' ? 'selected' : ''}>${labels[p] ?? p}</option>`).join('');
+  const opts = AI_PRESETS.map((p) => `<option value="${p}" ${p === 'normal' ? 'selected' : ''}>${levelLabel(p)}</option>`).join('');
+  $<HTMLSelectElement>('#level').innerHTML = opts;
+  $<HTMLSelectElement>('#level2').innerHTML = opts;
+  const sideSel = $<HTMLSelectElement>('#side');
+  const syncSide = () => {
+    const w = sideSel.value === 'watch';
+    $('#level-label').textContent = w ? '先攻CPUの強さ' : 'CPUの強さ';
+    $('#level2-wrap').classList.toggle('hidden', !w);
+  };
+  sideSel.addEventListener('change', syncSide);
+  syncSide();
   document.addEventListener('click', onClick);
   $('#board').addEventListener('mouseover', (e) => {
     const c = (e.target as HTMLElement).closest('[data-cell]') as HTMLElement | null;
