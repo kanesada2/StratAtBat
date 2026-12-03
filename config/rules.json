@@ -1,0 +1,45 @@
+{
+  "gridSize": 5,
+  "zoneMin": 1,
+  "zoneMax": 3,
+  "innings": 3,
+  "maxInnings": 5,
+  "outsPerInning": 3,
+  "strikesForOut": 3,
+  "ballsForWalk": 4,
+  "handSize": 6,
+  "fatigueBonusPerCycle": 2,
+  "outsideZonePenalty": 2,
+  "foulAt": 1,
+  "baseBatter": {
+    "total": 6,
+    "limits": [
+      5,
+      3,
+      2
+    ],
+    "threshold": 3,
+    "hitRules": [
+      {
+        "result": "HR",
+        "need": [
+          6,
+          6
+        ]
+      },
+      {
+        "result": "2B",
+        "need": [
+          6,
+          5
+        ]
+      },
+      {
+        "result": "1B",
+        "need": [
+          6
+        ]
+      }
+    ]
+  }
+}

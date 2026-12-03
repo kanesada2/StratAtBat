@@ -1,0 +1,264 @@
+{
+  "batterParts": [
+    {
+      "id": "total+1",
+      "name": "総数+1",
+      "kind": "strong",
+      "score": 3.0,
+      "effect": {
+        "total": 1
+      }
+    },
+    {
+      "id": "L2+1",
+      "name": "L2+1",
+      "kind": "strong",
+      "score": 1.5,
+      "effect": {
+        "l2": 1
+      }
+    },
+    {
+      "id": "L3+1",
+      "name": "L3+1",
+      "kind": "strong",
+      "score": 1.5,
+      "effect": {
+        "l3": 1
+      }
+    },
+    {
+      "id": "T+1",
+      "name": "閾値+1（選球眼）",
+      "kind": "strong",
+      "score": 1.5,
+      "effect": {
+        "threshold": 1
+      }
+    },
+    {
+      "id": "2Bwide",
+      "name": "二塁打=6と4以上",
+      "kind": "strong",
+      "score": 2.0,
+      "effect": {
+        "setRule": {
+          "result": "2B",
+          "need": [
+            6,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "HRwide",
+      "name": "本塁打=6と5以上",
+      "kind": "strong",
+      "score": 4.0,
+      "requiresWeak": true,
+      "effect": {
+        "setRule": {
+          "result": "HR",
+          "need": [
+            6,
+            5
+          ]
+        },
+        "removeResult": "2B"
+      }
+    },
+    {
+      "id": "55single",
+      "name": "5と5も単打",
+      "kind": "strong",
+      "score": 1.5,
+      "effect": {
+        "addRule": {
+          "result": "1B",
+          "need": [
+            5,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "total-1",
+      "name": "総数-1",
+      "kind": "weak",
+      "score": -3.0,
+      "effect": {
+        "total": -1
+      }
+    },
+    {
+      "id": "L1-1",
+      "name": "L1-1",
+      "kind": "weak",
+      "score": -1.0,
+      "effect": {
+        "l1": -1
+      }
+    },
+    {
+      "id": "L2-1",
+      "name": "L2-1",
+      "kind": "weak",
+      "score": -1.5,
+      "effect": {
+        "l2": -1
+      }
+    },
+    {
+      "id": "L3-1",
+      "name": "L3-1",
+      "kind": "weak",
+      "score": -1.5,
+      "effect": {
+        "l3": -1
+      }
+    },
+    {
+      "id": "T-1",
+      "name": "閾値-1（早打ち）",
+      "kind": "weak",
+      "score": -1.5,
+      "effect": {
+        "threshold": -1
+      }
+    },
+    {
+      "id": "HR666",
+      "name": "本塁打は6が3つ",
+      "kind": "weak",
+      "score": -2.0,
+      "effect": {
+        "setRule": {
+          "result": "HR",
+          "need": [
+            6,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "id": "no2B",
+      "name": "二塁打なし",
+      "kind": "weak",
+      "score": -1.5,
+      "effect": {
+        "removeResult": "2B"
+      }
+    }
+  ],
+  "exclusive": [
+    [
+      "total+1",
+      "total-1"
+    ],
+    [
+      "L2+1",
+      "L2-1"
+    ],
+    [
+      "L3+1",
+      "L3-1"
+    ],
+    [
+      "T+1",
+      "T-1"
+    ],
+    [
+      "HRwide",
+      "2Bwide"
+    ],
+    [
+      "HRwide",
+      "HR666"
+    ],
+    [
+      "HRwide",
+      "no2B"
+    ],
+    [
+      "2Bwide",
+      "no2B"
+    ]
+  ],
+  "batterMaxParts": 4,
+  "batterCandidates": 200,
+  "pitcher": {
+    "deckMean": 60,
+    "deckSd": 10,
+    "deckMin": 40,
+    "deckMax": 80,
+    "powerRatioMin": 0.4,
+    "powerRatioMax": 0.6,
+    "dirCountWeights": [
+      15,
+      35,
+      35,
+      15
+    ],
+    "perDirMin": 5,
+    "perDirMax": 25
+  },
+  "pitcherScore": {
+    "perDeckCard": 0.1,
+    "deckCenter": 60,
+    "perPowerPct": 0.05,
+    "powerCenter": 0.5,
+    "perDir": 1.0,
+    "dirCenter": 2.5
+  },
+  "balance": {
+    "totalTarget": 0,
+    "noiseSd": 1.0
+  },
+  "teamSize": 5,
+  "names": [
+    "佐藤",
+    "鈴木",
+    "高橋",
+    "田中",
+    "伊藤",
+    "渡辺",
+    "山本",
+    "中村",
+    "小林",
+    "加藤",
+    "吉田",
+    "山田",
+    "佐々木",
+    "山口",
+    "松本",
+    "井上",
+    "木村",
+    "林",
+    "斎藤",
+    "清水",
+    "山崎",
+    "森",
+    "池田",
+    "橋本",
+    "阿部",
+    "石川",
+    "山下",
+    "中島",
+    "石井",
+    "小川",
+    "前田",
+    "岡田",
+    "長谷川",
+    "藤田",
+    "後藤",
+    "近藤",
+    "村上",
+    "遠藤",
+    "青木",
+    "坂本"
+  ]
+}
