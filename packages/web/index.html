@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Strat at Bat</title>
+    <meta name="description" content="投手と打者の読み合いを核にした野球カードゲーム" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Strat at Bat</h1>
+      <div class="sound">
+        <button id="soundbtn" data-act="sound">🔊 音あり</button>
+        <input id="volume" type="range" min="0" max="100" value="60" aria-label="音量" />
+        <button id="speedbtn" data-act="speed">速度 x1</button>
+      </div>
+    </header>
+
+    <main id="start" class="start">
+      <div class="panel">
+        <h2>新しい試合</h2>
+        <p>ランダムに生成された5人のチームで、CPUと1試合（3イニング制、延長は5回まで）。守備では投手を、攻撃では打者を操作します。</p>
+        <label>あなたのチーム
+          <select id="side">
+            <option value="random">ランダム</option>
+            <option value="away">先攻</option>
+            <option value="home">後攻</option>
+          </select>
+        </label>
+        <label>CPUの強さ <select id="level"></select></label>
+        <label>シード（空欄でランダム） <input id="seed" type="number" inputmode="numeric" placeholder="例: 12345" /></label>
+        <button id="startbtn" class="primary wide">試合開始</button>
+        <details>
+          <summary>ルールの要約</summary>
+          <div id="rules-text">
+            <h2>ルールの要約</h2>
+            <ul>
+              <li>盤は5×5（投手視点）。中央3×3がストライクゾーン。</li>
+              <li><b>投手</b>：手札6枚から2枚を順番に伏せて出し、ボールを好きなマスに置く。[球威,球威]=直球（球威2）、[変化,球威]=1マス変化（球威1）、[変化,変化(同方向)]=2マス変化（球威0）。盤外に出る投球は不可。</li>
+              <li><b>打者</b>：ダイスを盤に置いて狙いを定める。1回目（ボールが動く前）→ 1枚目が変化ならボールが動き2回目 → 2枚目も変化なら3回目。球威がめくられたら、その後は置けない。</li>
+              <li>盤上に置いたダイスの合計（ゾーンの内外を問わない）が打者ごとの規定数以上なら強制スイング。強制スイングでないとき、ボールが止まったマスにダイスが1つもなければスイングできず見逃し。</li>
+              <li>スイングすると、ボールのマスのダイス数 − 球威 −（ボールゾーンなら2）を計算する。マスにダイスがないか0以下なら空振り、1ならファウル、2以上ならその数だけダイスを振る。</li>
+              <li>基準：6があれば単打、6と5で二塁打、6が2つで本塁打（打者によって変わる）。</li>
+              <li>山札と手札を使い切ったら続投か交代。続投すると周回ごとに相手打者のダイス総数 +2（累積）。降板した投手は再登板できない。</li>
+              <li>アウトでは進塁なし。安打は塁打数ぶん全員進塁。四球は押し出しのみ。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <main id="app" class="app hidden">
+      <section id="score" class="score"></section>
+      <section class="field">
+        <div class="boardwrap">
+          <div class="pov">投手視点 ／ 中央3×3がゾーン</div>
+          <div class="boardbox"><div id="board" class="board"></div><div id="stamp" class="stamplayer"></div></div>
+          <div id="banner" class="banner"></div>
+          <div class="slotwrap"><span class="cap">提出カード</span><div id="slots" class="slots"></div></div>
+        </div>
+        <div id="controls" class="controls"></div>
+      </section>
+      <aside class="side">
+        <div id="info" class="info"></div>
+        <section class="logwrap"><h3>プレイログ</h3><div id="log" class="log"></div></section>
+      </aside>
+    </main>
+    <div id="modal" class="modal hidden"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
