@@ -18,6 +18,8 @@
   --card-break: #bfdbfe;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.06);
   color-scheme: light;
+  --font-display: 'Bebas Neue', 'Impact', 'Arial Narrow', sans-serif;
+  --font-heavy: 'Dela Gothic One', 'Zen Kaku Gothic New', sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -46,7 +48,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  font-family: 'Zen Kaku Gothic New', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   font-size: 15px;
   line-height: 1.5;
 }
@@ -379,7 +381,6 @@ details {
   border: 2px solid #c2410c;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   z-index: 2;
-  animation: pop 0.25s ease-out;
 }
 .ball.stopped {
   border-color: #b91c1c;
@@ -428,7 +429,6 @@ details {
     radial-gradient(circle at 74% 74%, var(--pip) 1.8px, transparent 2.3px),
     #fff;
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.3);
-  animation: drop 0.18s ease-out;
 }
 .die.pending {
   --pip: #1d4ed8;
@@ -884,7 +884,7 @@ details {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 .stamp .st-text {
-  font-family: 'Impact', 'Arial Black', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(26px, 7vw, 40px);
   font-weight: 900;
   font-style: italic;
@@ -973,4 +973,210 @@ details {
     box-shadow: 0 0 28px rgba(251, 146, 60, 0.95);
     transform: translate(-50%, -50%) rotate(-8deg) scale(1.08);
   }
+}
+
+/* ---- フォント ---- */
+h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--field);
+}
+h2,
+.half {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.pname,
+.prompt {
+  font-weight: 900;
+}
+.banner {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+}
+.line td,
+.line th,
+.meter b,
+.markers b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.line td {
+  font-size: 18px;
+}
+.line td.tn {
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 14px;
+}
+.line td.tot {
+  font-size: 26px;
+}
+.meter b {
+  font-size: 30px;
+}
+.stamp .st-text {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  font-size: clamp(32px, 9vw, 48px);
+}
+button.primary {
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.howtobtn {
+  font-weight: 700;
+  border-color: var(--field-2);
+  color: var(--field);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) h1,
+  :root:not([data-theme='light']) .howtobtn {
+    color: #86efac;
+  }
+}
+
+/* ---- あそびかた ---- */
+.howto-dialog {
+  max-width: 720px;
+  padding: 0 0 16px;
+}
+.howto-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--field);
+  color: #fff;
+}
+.howto-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.howto-head button {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+  min-height: 36px;
+  padding: 4px 12px;
+}
+.howto section,
+.howto-toc {
+  padding: 0 16px;
+}
+.howto-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+.howto-toc a {
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.howto-toc a:hover {
+  border-color: var(--field-2);
+}
+.howto section {
+  scroll-margin-top: 64px;
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.howto h3 {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--ink);
+  margin: 4px 0 8px;
+}
+.howto p,
+.howto li {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.howto ul,
+.howto ol {
+  padding-left: 20px;
+}
+.howto figure {
+  margin: 12px 0;
+}
+.howto figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.howto figcaption {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+}
+.howto-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.howto-table th,
+.howto-table td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: left;
+}
+.howto-table th {
+  background: var(--bg);
+  font-weight: 700;
+}
+.mini {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  color: var(--ink);
+}
+.mini.power {
+  background: var(--card-power);
+}
+.mini.break {
+  background: var(--card-break);
+}
+.formula {
+  font-family: var(--font-heavy);
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  margin: 8px 0;
+}
+.legend li::marker {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.ball.pop {
+  animation: pop 0.25s ease-out;
+}
+.die.new {
+  animation: drop 0.18s ease-out;
 }

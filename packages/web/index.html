@@ -5,11 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Strat at Bat</title>
     <meta name="description" content="投手と打者の読み合いを核にした野球カードゲーム" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <header class="top">
       <h1>Strat at Bat</h1>
       <div class="sound">
+        <button class="howtobtn" data-act="howto">あそびかた</button>
         <button id="soundbtn" data-act="sound">🔊 音あり</button>
         <input id="volume" type="range" min="0" max="100" value="60" aria-label="音量" />
         <button id="speedbtn" data-act="speed">速度 x1</button>
@@ -32,6 +39,7 @@
         <label id="level2-wrap" class="hidden">後攻CPUの強さ <select id="level2"></select></label>
         <label>シード（空欄でランダム） <input id="seed" type="number" inputmode="numeric" placeholder="例: 12345" /></label>
         <button id="startbtn" class="primary wide">試合開始</button>
+        <button class="wide" data-act="howto">はじめての方へ：あそびかた</button>
         <details>
           <summary>ルールの要約</summary>
           <div id="rules-text">

@@ -33,6 +33,7 @@ import {
 } from '@atbat/core';
 import { AI_PRESETS, aiConfig, decide, type AiConfig } from '@atbat/ai';
 import { sound, type SoundName } from './sound';
+import { howtoHtml } from './howto';
 
 const rules = defaultRules;
 const SIZE = rules.gridSize;
@@ -67,6 +68,10 @@ interface Disp {
   stamp: { text: string; sub?: string; kind: string } | null;
 }
 let disp: Disp = freshDisp();
+/** めくった直後のカード（めくるアニメーションはこの1回だけ） */
+let justFlipped = -1;
+let shownBall = '';
+const shownDice: number[] = new Array(CELLS).fill(0);
 function freshDisp(): Disp {
   return { start: -1, ball: -1, path: [], markers: new Array(CELLS).fill(0), revealed: [null, null], active: false, stopped: false, banner: null, stamp: null };
 }
@@ -77,7 +82,7 @@ let selStart = -1;
 let hoverCell = -1;
 /** 人間の打者操作（確定前のダイス） */
 let pendingCells: number[] = [];
-let modal: null | 'stamina' | 'change' | 'roster' | 'help' = null;
+let modal: null | 'stamina' | 'change' | 'roster' | 'howto' = null;
 const logLines: { text: string; cls?: string }[] = [];
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -278,6 +283,7 @@ function applyEvent(e: GameEvent) {
       break;
     case 'reveal':
       disp.revealed[e.index] = e.card;
+      justFlipped = e.index;
       if (e.moved) {
         disp.ball = e.ball;
         disp.path.push(e.ball);
@@ -432,6 +438,9 @@ function renderBoardOnly() {
     const p = comboPath(s.geo, pvStart, combo);
     if (p) preview = [pvStart, ...p];
   }
+  // 登場アニメーションは、ボールが動いた・ダイスが増えたときだけ
+  const ballKey = disp.active ? `${disp.ball}:${disp.path.length}` : '';
+  const ballMoved = ballKey !== shownBall;
   const pendCount = new Array(CELLS).fill(0);
   for (const c of pendingCells) pendCount[c]++;
   let h = '';
@@ -453,16 +462,19 @@ function renderBoardOnly() {
       const shown = Math.min(m, 6);
       const fixed = Math.min(disp.markers[c], shown);
       let dice = '';
-      for (let k = 0; k < shown; k++) dice += `<i class="die ${k >= fixed ? 'pending' : ''}"></i>`;
+      const prev = Math.min(shownDice[c], shown);
+      for (let k = 0; k < shown; k++) dice += `<i class="die ${k >= fixed ? 'pending' : ''} ${k >= prev ? 'new' : ''}"></i>`;
       inner += `<span class="markers">${dice}${m >= 2 ? `<b>${m}</b>` : ''}</span>`;
     }
-    if (disp.active && c === disp.ball) inner += `<span class="ball ${disp.stopped ? 'stopped' : ''}"></span>`;
+    if (disp.active && c === disp.ball) inner += `<span class="ball ${disp.stopped ? 'stopped' : ''} ${ballMoved ? 'pop' : ''}"></span>`;
     else if (disp.active && c === disp.start) inner += `<span class="ball ghost"></span>`;
     if (humanPitching && preview.length && c === preview[preview.length - 1] && c !== pvStart) inner += `<span class="ball target"></span>`;
     if (humanPitching && c === pvStart && preview.length) inner += `<span class="ball ghost"></span>`;
     h += `<button class="${cls.join(' ')}" data-cell="${c}" ${humanPitching && combo && !legal ? 'disabled' : ''}>${inner}</button>`;
   }
   $('#board').innerHTML = h;
+  shownBall = ballKey;
+  for (let c = 0; c < CELLS; c++) shownDice[c] = Math.min(6, disp.markers[c] + pendCount[c]);
   renderStamp();
 
   // 提出カード2枠
@@ -471,7 +483,7 @@ function renderBoardOnly() {
   const showOwn = p && (fieldingTeamIdx() === human || (spectating() && peek));
   for (let i = 0; i < 2; i++) {
     const r = disp.revealed[i];
-    if (r) slots += cardHtml(r, 'revealed');
+    if (r) slots += cardHtml(r, i === justFlipped ? 'revealed' : '');
     else if (i === 1 && disp.revealed[0] === 'P') slots += cardHtml('P', 'implied', 'title="1枚目が球威なので2枚目も球威で確定"');
     else if (disp.active && p) {
       slots += showOwn ? cardHtml(p.combo[i], 'facedown own') : `<div class="card back"><span>?</span></div>`;
@@ -480,6 +492,7 @@ function renderBoardOnly() {
     } else slots += `<div class="card empty"></div>`;
   }
   $('#slots').innerHTML = slots;
+  justFlipped = -1;
   const banner = $('#banner');
   if (disp.banner) {
     banner.className = `banner show ${disp.banner.kind}`;
@@ -696,7 +709,7 @@ function renderInfo() {
   $('#info').innerHTML = `
     <section><h3>打者（${teamName(s.half)}）</h3>${batterHtml(currentBatter(s), bonus)}</section>
     <section><h3>投手（${teamName(fi)}）: ${esc(p.name)}</h3>${deckHtml(fi)}</section>
-    <div class="row"><button data-act="roster">両チームの選手</button><button data-act="help">ルール</button></div>`;
+    <div class="row"><button data-act="roster">両チームの選手</button><button data-act="howto">あそびかた</button></div>`;
 }
 
 function renderLog() {
@@ -727,6 +740,15 @@ function rosterHtml() {
 
 function renderModal() {
   const el = $('#modal');
+  if (modal === 'howto') {
+    // あそびかたは試合前（開始画面）からも開ける。開くたびに先頭から
+    if (el.classList.contains('hidden') || !el.querySelector('.howto')) {
+      el.innerHTML = `<div class="dialog howto-dialog">${howtoHtml(rules)}</div>`;
+      el.classList.remove('hidden');
+      el.querySelector('.dialog')!.scrollTop = 0;
+    }
+    return;
+  }
   if (!modal || !game) {
     el.classList.add('hidden');
     return;
@@ -753,8 +775,6 @@ function renderModal() {
     if (modal === 'change') h += `<button class="wide" data-act="close">やめる</button>`;
   } else if (modal === 'roster') {
     h += rosterHtml() + `<button class="wide" data-act="close">閉じる</button>`;
-  } else if (modal === 'help') {
-    h += $('#rules-text').innerHTML + `<button class="wide" data-act="close">閉じる</button>`;
   }
   el.innerHTML = `<div class="dialog">${h}</div>`;
 }
@@ -775,6 +795,17 @@ function onClick(ev: MouseEvent) {
     void humanAct(wasStamina ? { type: 'stamina', choice: 'change', player } : { type: 'changePitcher', player });
     selCards = [];
     selStart = -1;
+    return;
+  }
+  const tocEl = t.closest('.howto-toc a') as HTMLAnchorElement | null;
+  if (tocEl) {
+    ev.preventDefault();
+    document.querySelector(tocEl.getAttribute('href')!)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  // モーダルの外側（背景）を押したら、あそびかた・選手一覧は閉じる
+  if (t.id === 'modal' && (modal === 'howto' || modal === 'roster')) {
+    handleAct('close');
     return;
   }
   if (actEl) {
@@ -840,10 +871,16 @@ function handleAct(a: string) {
   }
   if (a === 'close') {
     modal = null;
+    renderModal();
     render();
     return;
   }
-  if (a === 'roster' || a === 'help') {
+  if (a === 'howto') {
+    modal = 'howto';
+    renderModal();
+    return;
+  }
+  if (a === 'roster') {
     modal = a;
     render();
     return;
