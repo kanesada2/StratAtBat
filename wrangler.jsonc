@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // 静的アセットのみの Worker（スクリプトなし）。vite build の出力 packages/web/dist/ を配信する。
+  // ゲームは packages/web/dist/games/atbat/ に出力し、URL のパスがそのままアセットのパスになるようにしている
+  "name": "atbat",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./packages/web/dist",
+    // /games/atbat → /games/atbat/ にリダイレクトして index.html を返す
+    "html_handling": "auto-trailing-slash",
+  },
+  "routes": [{ "pattern": "create.budou.farm/games/atbat*", "zone_name": "budou.farm" }],
+}

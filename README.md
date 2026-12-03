@@ -11,13 +11,14 @@
 npm install
 npm test                 # ルールエンジン・AIのテスト（vitest）
 npm run dev              # ブラウザゲーム（開発サーバ）
-npm run build            # 静的サイトとして packages/web/dist に出力（Cloudflare Pages 等にそのまま置ける）
+npm run build            # 静的サイトとして packages/web/dist/games/atbat/ に出力
+npm run deploy           # ビルドして Cloudflare Workers へ（https://create.budou.farm/games/atbat/）
 npm run sim -- --games 300 --seed 1             # シミュレーション（テキスト出力）
 npm run sim -- --games 1000 --ai fast --format json --out result.json
 npm run sim -- --help
 ```
 
-Cloudflare Pages の場合：ビルドコマンド `npm run build`、出力ディレクトリ `packages/web/dist`。
+デプロイ先は静的アセットのみの Worker（`wrangler.jsonc`）。`create.budou.farm/games/atbat*` のルートで `packages/web/dist` を配信する。
 
 ## 構成
 
