@@ -381,6 +381,26 @@ details {
   border: 2px solid #c2410c;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   z-index: 2;
+  overflow: hidden;
+}
+/* 縫い目：左右から弧を描く2本のステッチ */
+.ball::before,
+.ball::after {
+  content: '';
+  position: absolute;
+  top: -12%;
+  width: 88%;
+  height: 124%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px dashed #dc2626;
+  pointer-events: none;
+}
+.ball::before {
+  left: -62%;
+}
+.ball::after {
+  right: -62%;
 }
 .ball.stopped {
   border-color: #b91c1c;
@@ -915,38 +935,28 @@ details {
 }
 .stamp.st-hit {
   color: #fb923c;
-  background: linear-gradient(135deg, rgba(127, 29, 29, 0.85), rgba(15, 23, 42, 0.8));
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.85);
 }
 .stamp.st-hit .st-text {
-  background: linear-gradient(180deg, #fff7ad 0%, #fbbf24 45%, #f97316 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-stroke: 1px #9a3412;
+  color: #fff;
+  -webkit-text-stroke: 0;
   text-shadow: none;
-  filter: drop-shadow(0 2px 0 #7c2d12) drop-shadow(0 0 8px rgba(251, 191, 36, 0.9));
-  padding: 0 4px;
 }
-.stamp.st-hit::before,
-.stamp.st-hit::after {
-  content: '✦';
-  position: absolute;
-  color: #fde047;
-  font-size: 22px;
-  text-shadow: 0 0 6px #fbbf24;
-  animation: twinkle 0.8s ease-in-out infinite alternate;
+.stamp.st-hit .st-sub {
+  color: currentColor;
+  opacity: 1;
 }
-.stamp.st-hit::before {
-  top: -12px;
-  left: -8px;
-}
-.stamp.st-hit::after {
-  bottom: -10px;
-  right: -8px;
-  animation-delay: 0.4s;
-}
+/* 本塁打は色を反転させて差をつける */
 .stamp.st-hr {
-  animation: stamp-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both, hr-glow 0.7s ease-in-out 0.35s infinite alternate;
+  color: #0f172a;
+  background: #fb923c;
+  border-color: #fb923c;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.85), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.stamp.st-hr .st-text {
+  color: #0f172a;
 }
 @keyframes stamp-in {
   from {
@@ -958,23 +968,6 @@ details {
     transform: translate(-50%, -50%) rotate(-8deg) scale(1);
   }
 }
-@keyframes twinkle {
-  from {
-    opacity: 0.3;
-    transform: scale(0.7) rotate(0deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.2) rotate(45deg);
-  }
-}
-@keyframes hr-glow {
-  to {
-    box-shadow: 0 0 28px rgba(251, 146, 60, 0.95);
-    transform: translate(-50%, -50%) rotate(-8deg) scale(1.08);
-  }
-}
-
 /* ---- フォント ---- */
 h1 {
   font-family: var(--font-display);
